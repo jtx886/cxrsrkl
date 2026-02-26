@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>生日祝福</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+        body {
+            background-color: #ffb6c1;
+            font-family: "微软雅黑", sans-serif;
+        }
+        /* 通用页面样式 */
+        .page {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        /* 登录页 */
+        #loginPage {
+            z-index: 99;
+        }
+        #loginPage h1 {
+            color: #fff;
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+        }
+        #loginPage input {
+            width: 85%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            outline: none;
+        }
+        #loginPage button {
+            width: 85%;
+            padding: 0.9rem;
+            background-color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            color: #ffb6c1;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        /* 欢迎页 */
+        #welcomePage {
+            display: none;
+            z-index: 98;
+        }
+        #welcomePage .cloud-text {
+            font-size: 2.2rem;
+            color: #fff;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        #welcomePage .pixel-text {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        /* 蛋糕页 */
+        #cakePage {
+            display: none;
+            z-index: 97;
+        }
+        .cake {
+            width: 120px;
+            height: 90px;
+            background-color: #8b4513;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            margin: 2rem auto;
+        }
+        .icing {
+            width: 100%;
+            height: 22px;
+            background-color: #fff;
+            position: absolute;
+            top: -11px;
+            border-radius: 6px;
+        }
+        .candle {
+            width: 8px;
+            height: 32px;
+            background-color: #fff380;
+            position: absolute;
+            top: -42px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 4px;
+        }
+        .flame {
+            width: 14px;
+            height: 18px;
+            background-color: #ff8c00;
+            position: absolute;
+            top: -58px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50% 50% 0 0;
+            animation: flame 1s infinite alternate;
+        }
+        @keyframes flame {
+            from { transform: translateX(-50%) scale(1); }
+            to { transform: translateX(-50%) scale(1.1); }
+        }
+        .cake-btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .cake-btn-group button {
+            padding: 0.8rem 1.8rem;
+            background-color: transparent;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        /* 祝福文字页 */
+        #messagePage {
+            display: none;
+            z-index: 96;
+            padding: 0 2rem;
+        }
+        #messagePage p {
+            color: #fff;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            text-align: center;
+            margin-bottom: 0.6rem;
+        }
+        /* 图片祝福页 */
+        #imgPage {
+            display: none;
+            z-index: 50;
+            padding: 1rem 1rem;
+            overflow-y: auto;
+            justify-content: flex-start;
+        }
+        .img-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.0rem;
+            width: 50%;
+        }
+        .img-card {
+            width: 50%;
+            background-color: #fff;
+            border-radius: 5px;
+            padding: 1rem;
+        }
+        .img-card p {
+            color: #333;
+            font-size: 0.1rem;
+            line-height: 1.0;
+            margin-bottom: 0.8rem;
+        }
+        .img-card img {
+            width: 50%;
+            border-radius: 8px;
+            height: 100px;
+            object-fit: cover;
+        }
+        /* 烟花页 */
+        #fireworksPage {
+            display: none;
+            z-index: 100;
+            background-color: #000;
+        }
+        .fireworks-text {
+            font-size: 2.5rem;
+            color: #fff;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+        .firework-item {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+    <!-- 登录页 -->
+    <div id="loginPage" class="page">
+        <h1>生日快乐</h1>
+        <input type="text" id="nameInput" placeholder="请输入寿星的名字">
+        <button onclick="goWelcome()">进入</button>
+    </div>
+
+    <!-- 欢迎页 -->
+    <div id="welcomePage" class="page">
+        <div class="cloud-text" id="nameText">Hi <span id="userName"></span> </div>
+        <div class="pixel-text">生日快乐</div>
+        <div class="pixel-text">happy birthday</div>
+    </div>
+
+    <!-- 蛋糕页 -->
+    <div id="cakePage" class="page">
+        <div class="cake">
+            <div class="icing"></div>
+            <div class="candle"></div>
+            <div class="flame"></div>
+        </div>
+        <div class="cake-btn-group">
+            <button onclick="goNext()">喜欢</button>
+            <button onclick="goNext()">我不喜欢</button>
+        </div>
+    </div>
+
+    <!-- 祝福文字页 -->
+    <div id="messagePage" class="page">
+        <p>希望你永远有一颗少女心</p>
+        <p>不一定要喜欢粉红色</p>
+        <p>不一定要有一大堆玩偶</p>
+        <p>不一定要在打雷时尖叫着躲回被子里</p>
+        <p>而是不管你懂得多少成人世界的规则</p>
+        <p>不管你被这个世界伤害了多少回</p>
+        <p>第二天早上太阳升起来的时候</p>
+        <p>你依旧愿意去好奇，去拥抱，去相信</p>
+        <p>去发现，去等待</p>
+        <p>像个少女一样去爱一个人</p>
+    </div>
+
+    <!-- 图片祝福页 -->
+    <div id="imgPage" class="page">
+        <div class="img-container">
+            <div class="img-card">
+                <p>生日快乐，不是生日这天快乐，是到下一个生日之前的每一天都要快乐，然后继续下一个生日快乐。</p>
+                <img src="https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAERSUhpoIFgiqMlmkByQ6LaElAdYfdPEAAC-iIAAladAVU0Glk99BxwyjoE.jpg" alt="生日祝福图">
+            </div>
+            <div class="img-card">
+                <p>至于未来会怎样，要用力走下去才知道，记住先变成更喜欢的自己，再遇到一个不需要取悦的人，生日快乐呀，可爱的猪猪女孩</p>
+                <img src="https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAERSUlpoIFyg7NsXAluNbi42p7sBK9kDgAC-yIAAladAVUbO81EYMdZEToE.png" alt="生日祝福图">
+            </div>
+        </div>
+    </div>
+
+    <!-- 烟花页 -->
+    <div id="fireworksPage" class="page">
+        <div class="fireworks-text" id="finalText"></div>
+    </div>
+
+    <script>
+        // 全局保存用户名
+        let userName = '';
+
+        // 进入欢迎页
+        function goWelcome() {
+            userName = document.getElementById('nameInput').value.trim();
+            if (!userName) {
+                alert('请输入名字哦');
+                return;
+            }
+            // 填充用户名
+            document.getElementById('userName').innerText = userName;
+            // 隐藏登录页，显示欢迎页
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('welcomePage').style.display = 'flex';
+            
+            // 文字切换动画，和视频同款节奏
+            setTimeout(() => {
+                document.getElementById('nameText').innerText = '生日快乐';
+                setTimeout(() => {
+                    document.getElementById('nameText').innerText = 'happy birthday';
+                    setTimeout(() => {
+                        // 切换到蛋糕页
+                        document.getElementById('welcomePage').style.display = 'none';
+                        document.getElementById('cakePage').style.display = 'flex';
+                    }, 2000);
+                }, 2000);
+            }, 2000);
+        }
+
+        // 点击按钮进入后续页面
+        function goNext() {
+            // 隐藏蛋糕页，显示祝福文字页
+            document.getElementById('cakePage').style.display = 'none';
+            document.getElementById('messagePage').style.display = 'flex';
+            
+            // 5秒后切换到图片页
+            setTimeout(() => {
+                document.getElementById('messagePage').style.display = 'none';
+                document.getElementById('imgPage').style.display = 'flex';
+                
+                // 8秒后切换到烟花收尾页
+                setTimeout(() => {
+                    document.getElementById('imgPage').style.display = 'none';
+                    document.getElementById('fireworksPage').style.display = 'flex';
+                    document.getElementById('finalText').innerText = `${userName}，生日快乐！`;
+                    // 生成烟花效果
+                    createFireworks();
+                }, 8000);
+            }, 5000);
+        }
+
+        // 生成烟花动画
+        function createFireworks() {
+            const fireworksPage = document.getElementById('fireworksPage');
+            // 循环生成多个烟花
+            setInterval(() => {
+                for (let i = 0; i < 15; i++) {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework-item';
+                    // 随机颜色
+                    firework.style.backgroundColor = `#${Math.floor(Math.random()*16777215).toString(16)}`;
+                    // 随机位置
+                    firework.style.left = Math.random() * 100 + 'vw';
+                    firework.style.top = Math.random() * 100 + 'vh';
+                    fireworksPage.appendChild(firework);
+                    
+                    // 烟花炸开动画
+                    setTimeout(() => {
+                        firework.style.transform = `translate(${Math.random() * 200 - 100}px, ${Math.random() * 200 - 100}px)`;
+                        firework.style.opacity = '0';
+                        firework.style.transition = 'all 1.2s ease-out';
+                        // 动画结束后移除元素
+                        setTimeout(() => {
+                            firework.remove();
+                        }, 1200);
+                    }, 50);
+                }
+            }, 800);
+        }
+    </script>
+</body>
+</html>
